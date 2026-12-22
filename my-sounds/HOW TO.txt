@@ -1,0 +1,22 @@
+HOW TO ADD OR CHANGE A SOUND
+
+The easy way: open "Record words.html" in Chrome or Edge.
+It shows each word and saves your voice here.
+
+With files from a phone:
+1. Put each recording in the right folder, named after the word:
+     semai\     monkey.mp3   or   row.mp3
+     malay\     monkey.mp3   or   monyet.mp3
+     english\   monkey.mp3
+     letters\   a.mp3
+   For names with two words use a dash: bean-sprouts.mp3
+   mp3, wav, m4a and ogg are fine.
+
+Then, both ways:
+2. Double-click "Update sounds" in the game folder.
+3. Close the game and open it again.
+
+To hear every sound, open "Listen to sounds.html".
+To remove a sound, delete the file and do step 2 again.
+
+Tips: a quiet room, close to the microphone, say the word once, not too fast.

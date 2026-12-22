@@ -1,0 +1,14 @@
+{
+  "name": "My IT Dictionary",
+  "short_name": "MyITD",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#d4ecea",
+  "theme_color": "#2f8a80",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

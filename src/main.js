@@ -1,6 +1,7 @@
 /* main.js — My IT Dictionary: tap a thing in the kampung, see and hear its word in Semai, Malay and English. */
+import { keepFresh, version } from './update.js';
 import * as THREE from 'three';
-import { clamp, lerp, hullMaterial, OUTLINE } from './art.js';
+import { clamp, lerp, hullMaterial } from './art.js';
 import { ZONES, height } from './land.js';
 import { HOMES, CHILD, PARTS } from './places.js';
 import { buildWorld } from './world.js';
@@ -24,8 +25,8 @@ const cap = (b, m, e) => { b.setAttribute('aria-label', m + ' / ' + e); el('span
 const two = (m, e) => `${m}<small>${e}</small>`; /* Malay with English under it */
 /* a long word gets smaller letters, so it always stays on one line */
 function fit(card) { const b = $('b', card); b.style.fontSize = ''; const s = getComputedStyle(card), room = Math.min(card.clientWidth, innerWidth * (card.closest('.dock') ? 0.7 : 1)) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); if (b.offsetWidth > room) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * room / b.offsetWidth * 0.98 + 'px'; }
-let layer = null;
-function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); return layer; }
+let layer = null, lookForNew = () => {};
+function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); if (cls === 'title') { el('div', 'ver', 'v' + version, layer); lookForNew(); } return layer; }
 
 /* ---------- three.js ---------- */
 const canvas = $('#view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
@@ -117,7 +118,7 @@ function picture(id) {
 const donePics = () => { if (shotR) { shotR.dispose(); shotR.forceContextLoss(); shotR = null; } };
 /* a warm pulsing rim on everything that can be tapped (all the same, so it never gives the answer away) */
 const GLOW = [0.05, 0.085].map((q, i) => { const m = hullMaterial(q, i ? 0xffc93a : 0xfff3a0); m.transparent = true; m.depthWrite = false; return m; });
-const MASK = hullMaterial(OUTLINE ? 0.0165 : 0.0005, 0x010203); Object.assign(MASK, { transparent: true, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp }); for (const m of GLOW) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
+const MASK = hullMaterial(0.0165, 0x010203); Object.assign(MASK, { transparent: true, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp }); for (const m of GLOW) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
 function addGlow(m) { if (m.userData.glow) return; const L = m.userData.glow = [], hulls = []; m.traverse(o => { if (o.userData.hull) hulls.push(o); }); for (const o of hulls) [MASK, ...GLOW].forEach((g) => { const k = new THREE.Mesh(o.geometry, g); k.raycast = () => {}; k.renderOrder = g === MASK ? 1 : 2; o.add(k); L.push(k); }); }
 function thing(w, at) {
   const h = HOMES[w.id], t = new THREE.Group(), hold = new THREE.Group(), m = models[w.id] ||= make(w.id); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); addGlow(m); hold.add(m); hold.scale.setScalar(h.s); hold.position.y = h.y; hold.rotation.y = h.turn; t.add(hold); const folk = isPerson(w.id);
@@ -274,4 +275,4 @@ function frame(ms) {
 }
 document.fonts.load('700 40px Andika').catch(() => {}).then(() => { resize(); title(); step(0.016); draw(); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); draw(); }, snap: () => { moveCam(0, true); step(0.01); draw(); }, info: () => renderer.info.render, get room() { return room; }, get quiz() { return quiz; }, get show() { return show; }, get view() { return view; }, set lang(v) { quizLang = v; }, A, title, map, visit, tap, putBack, list, letters, quizMenu, startPick, startFind, finish, project, middle, spot, PLACES, WORDS, BY_ID, force: (i) => { do startFind(); while (room.i !== i); } };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));

@@ -34,10 +34,10 @@ export const toon = (color, opts = {}) => new THREE.MeshToonMaterial({ color, gr
 /* the dark line round everything: true = on, false = off. The teacher chose off for this game. The title picture has its own switch (tools/logo/logo.src.js) */
 export const OUTLINE = false;
 const hullCache = new Map();
-export function hullMaterial(width = 0.02, color = PAL.outline) {
-  const k = width + '_' + color;
+export function hullMaterial(width = 0.02, color = PAL.outline, own = false) { /* own = the thing's own colours, darkened by color */
+  const k = width + '_' + color + own;
   if (!hullCache.has(k)) {
-    const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+    const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide, vertexColors: own });
     m.onBeforeCompile = (s) => {
       s.uniforms.uW = { value: width };
       s.vertexShader = 'uniform float uW;\nattribute vec3 hullN;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + hullN * uW;');
@@ -96,12 +96,23 @@ export class Builder {
     const mesh = new THREE.Mesh(geo, material);
     mesh.castShadow = shadow; mesh.receiveShadow = shadow;
     if (outline) {
-      addHullNormals(geo);
-      const h = new THREE.Mesh(geo, hullMaterial(outline, outlineColor));
-      h.raycast = () => {}; h.visible = OUTLINE; mesh.add(h); mesh.userData.hull = h;
+      mesh.userData.hull = outline; /* a whole thing: softEdge, people.js and the glow look for this */
+      addHullNormals(geo); /* the glow needs these */
+      if (OUTLINE || outlineColor) { const h = new THREE.Mesh(geo, hullMaterial(outline, outlineColor)); h.raycast = () => {}; mesh.add(h); }
     }
     return mesh;
   }
+}
+/* characters and things to tap: a thin edge in a darker shade of their own colours, so they do not melt into the ground behind them */
+const EDGE = 0x8a6d5e;
+export function softEdge(root, wide = 1) {
+  const all = []; if (!OUTLINE) root.traverse(o => { if (o.isMesh && o.userData.hull && !o.userData.edge) all.push(o); });
+  for (const o of all) {
+    o.userData.edge = true;
+    if (!o.geometry.attributes.hullN) addHullNormals(o.geometry);
+    const h = new THREE.Mesh(o.geometry, hullMaterial(+(o.userData.hull * wide).toFixed(4), EDGE, true)); h.raycast = () => {}; o.add(h);
+  }
+  return root;
 }
 export { addHullNormals, mergeGeometries, mergeVertices };
 

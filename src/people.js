@@ -1,7 +1,7 @@
 /* people.js — one body builder for everybody. Children by the river wear bark cloth and leaves;
    the family and the workers wear everyday clothes. */
 import * as THREE from 'three';
-import { PAL, G, Builder, toonVC2, rng, lerp } from './art.js';
+import { PAL, G, Builder, softEdge, toonVC2, rng, lerp } from './art.js';
 
 /* ---------- face: painted on a curved patch so it can change expression ---------- */
 const FW = 384, FH = 288;
@@ -198,5 +198,5 @@ export function makePerson(opt = {}) {
       body.position.y = by; body.scale.y = (adult ? 1.22 : 1) * sy;
     },
   };
-  return root;
+  return softEdge(root, 1.3);
 }

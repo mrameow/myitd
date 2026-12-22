@@ -1,7 +1,7 @@
 /* models.js — a 3D model for every word. Everything faces +Z, stands on y = 0 and is 1 high or wide.
    make(id) gives a group; people also have userData.tick so they breathe and blink. */
 import * as THREE from 'three';
-import { PAL, G, Builder, toonVC2 } from './art.js';
+import { PAL, G, Builder, softEdge, toonVC2 } from './art.js';
 import { makePerson } from './people.js';
 
 const PI = Math.PI, V = (a) => new THREE.Vector3(...a), UP = new THREE.Vector3(0, 1, 0), INK = 0x1d1512;
@@ -224,7 +224,7 @@ const THINGS = { elephant, tiger, deer, monkey, bird, ear, hand, leg, eyes, hair
 /* things: centred, on y = 0, largest side 1. People: 1 high, feet on y = 0. */
 export function make(id) {
   const out = new THREE.Group(), inner = new THREE.Group(); out.add(inner); out.name = id;
-  if (P[id]) { const p = P[id](); inner.add(p); inner.scale.setScalar(1 / p.userData.height); for (let i = 0; i < 12; i++) p.userData.tick(i * 0.03, 0.2); out.userData = { tick: p.userData.tick, look: p.userData.look }; return out; }
+  if (P[id]) { const p = P[id](); inner.add(p); inner.scale.setScalar(1 / p.userData.height); for (let i = 0; i < 12; i++) p.userData.tick(i * 0.03, 0.2); out.userData = { tick: p.userData.tick, look: p.userData.look }; return softEdge(out, 1.3); /* and what they hold */ }
   const model = THINGS[id](); inner.add(model); const box = new THREE.Box3().setFromObject(model, true), s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = 1 / Math.max(s.x, s.y, s.z);
-  model.position.x -= c.x; model.position.y -= box.min.y; model.position.z -= c.z; inner.scale.setScalar(k); return out;
+  model.position.x -= c.x; model.position.y -= box.min.y; model.position.z -= c.z; inner.scale.setScalar(k); return softEdge(out);
 }

@@ -1,5 +1,5 @@
 /* main.js — My IT Dictionary: tap a thing in the kampung, see and hear its word in Semai, Malay and English. */
-import { keepFresh, version } from './update.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
 import * as THREE from 'three';
 import { clamp, lerp, hullMaterial } from './art.js';
 import { ZONES, height } from './land.js';
@@ -145,8 +145,9 @@ const stars = (n, all) => Array.from({ length: all }, (_, i) => `<i class="${i <
 /* ---------- first screen ---------- */
 function title() {
   clean(); view = 'title'; const L = newLayer('title'); placeCast(); el('div', 'logo', '<h1><img src="logo.png" alt="My IT Dictionary: My Indigenous Trilingual Dictionary" draggable="false"></h1>', L);
+  homeButton((tap) => { if (L.isConnected) cap(button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }), 'Semua', 'All games'); });
   const menu = el('div', 'menu', '', L); button('btn', 'quiz', two('Kuiz', 'Quiz'), menu, () => { A.fx('tap'); quizMenu(title); }); const go = button('btn go', 'play', two('Main', 'Play'), menu, () => { A.fx('yes'); map(); }); button('btn', 'book', two('Kamus', 'Dictionary'), menu, () => { A.fx('tap'); list(0, title); });
-  const c = el('div', 'corner r', '', L); cap(button('btn round small', 'abc', '', c, letters), 'Huruf', 'Letters'); soundButton(c); if (document.fullscreenEnabled) cap(button('btn round small', 'full', '', c, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }), 'Skrin', 'Screen');
+  const c = el('div', 'corner r', '', L); cap(button('btn round small', 'abc', '', c, letters), 'Huruf', 'Letters'); soundButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'), { big: 'Skrin penuh<br>Full screen', small: 'Skrin kecil<br>Small screen', names: 'cap' });
   point(onEl(go), 2.5);
 }
 

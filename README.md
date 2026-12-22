@@ -28,4 +28,4 @@ You can also put your own files in `my-sounds/semai`, `my-sounds/malay`, `my-sou
 - `npm run build` builds the game. Add `-- --audio` to pack the sounds again, `-- --audio --music` to make the music again too.
 - A new word needs a line in `src/words.js`, a model in `src/models.js`, a spot in `src/places.js` and an English voice in `tools/voice`.
 - `bash tools/logo/make.sh <folder>` redraws the logo and icon; `tools/logo/resize.ps1` puts them in the game.
-- Uses Three.js (MIT), the Andika and Baloo 2 fonts (OFL) and Kokoro voices made ahead of time (Apache 2.0).
+- Uses Three.js (MIT), the Baloo 2 font (OFL), the teacher's own font Readable (made from Azim) and Kokoro voices made ahead of time (Apache 2.0).

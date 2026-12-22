@@ -274,6 +274,6 @@ function frame(ms) {
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else if (world.sun.castShadow) world.sun.castShadow = false; else world.lite(); } frames = 60; slow = 0; } }
 }
-document.fonts.load('700 40px Andika').catch(() => {}).then(() => { resize(); title(); step(0.016); draw(); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
+document.fonts.load('700 40px Readable').catch(() => {}).then(() => { resize(); title(); step(0.016); draw(); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); draw(); }, snap: () => { moveCam(0, true); step(0.01); draw(); }, info: () => renderer.info.render, get room() { return room; }, get quiz() { return quiz; }, get show() { return show; }, get view() { return view; }, set lang(v) { quizLang = v; }, A, title, map, visit, tap, putBack, list, letters, quizMenu, startPick, startFind, finish, project, middle, spot, PLACES, WORDS, BY_ID, force: (i) => { do startFind(); while (room.i !== i); } };
 lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));

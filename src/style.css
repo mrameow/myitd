@@ -1,10 +1,10 @@
 :root { --u: clamp(7.5px, min(2.4vw, 2.05vh + 2.2px), 19px); --ink: #3a2413; --wood: #b9803f; --cane: #e9cb86; --go: #6fae3a; --s: #c2452d; --m: #e0a21c; --e: #2b78b8; }
 @media (orientation: portrait) { :root { --u: clamp(9px, 2.75vw, 20px); } }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #d4ecea; font-family: Andika, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d4ecea; font-family: Readable, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Andika, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Readable, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 #ui button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 svg { display: block; width: 100%; height: 100%; }
 [hidden] { display: none !important; }
@@ -148,3 +148,14 @@ svg { display: block; width: 100%; height: 100%; }
   #ui .asking .card.opt { min-height: calc(var(--u) * 5.2); } .ask { font-size: calc(var(--u) * 1.75); line-height: 1.2; } .table { --r: min(6.2vh, 13.5vw); } .words h2 { margin-bottom: calc(var(--u) * .7); } }
 /* the version number, small in the corner */
 .ver { position: absolute; left: calc(10px + env(safe-area-inset-left)); bottom: calc(6px + env(safe-area-inset-bottom)); font-size: 14px; font-weight: 700; color: var(--ink); opacity: .7; pointer-events: none; }
+
+/* Readable sits in the middle of its line: even space above and below, and room for the tails */
+#ui .card.opt { padding-block: calc(var(--u) * .8) calc(var(--u) * .7); }
+.plate { padding-block: calc(var(--u) * .8); }
+.btn.go span:not(.cap) { position: relative; top: .05em; }
+@media (min-height: 431px) and (orientation: landscape) { #ui .asking .card:not(.opt) { gap: calc(var(--u) * .35); padding-block: calc(var(--u) * .55) calc(var(--u) * .6); } .asking .card:not(.opt) b { font-size: calc(var(--u) * 3.8); } }
+@media (orientation: portrait) { .th { line-height: 1.1; padding: .22em 0; } .game i { height: 48%; } }
+
+/* green buttons: made by _shared/game-kit/green-button.mjs */
+.btn.go, .btn.go small { text-shadow: 0 .07em 0 var(--ink); -webkit-text-stroke: .19em var(--ink); paint-order: stroke fill; letter-spacing: .035em; }
+/* end of green buttons */

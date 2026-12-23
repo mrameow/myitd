@@ -182,7 +182,7 @@ function nudge(wait) { const left = room.things.filter(t => !room.seen.has(t.use
 function tap(t) {
   if (!room || show || room.lock) return; const w = t.userData.w; idle = 0; A.start();
   if (room.mode === 'find') return check(t, w);
-  A.fx('open'); room.seen.add(w.id); point(null); forward(t); const C = el('div', 'cards', '', layer); layer.classList.add('open'); three(w, C); const b = button('btn go', 'close', two('Tutup', 'Close'), el('div', 'row', '', C), () => putBack()); point(onEl(b), 9);
+  A.fx('open'); room.seen.add(w.id); point(null); forward(t); const C = el('div', 'cards', '', layer); layer.classList.add('open'); three(w, C); const b = button('btn go', 'close', two('Tutup', 'Close'), el('div', 'row', '', C), () => putBack()); b.dataset.back = ''; point(onEl(b), 9);
 }
 /* the thing flies from its place to the front */
 function forward(t, low) { const w = t.userData.w; let from; if (t.chip && !t.px) chips(); if (t.chip) from = { x: t.px[0], y: t.px[1], px: t.px[2] * 0.7 }; else { const u = t.userData, p = project(middle(t)), q = project(middle(t).add(new THREE.Vector3(0, 1, 0))); from = { x: p[0], y: p[1], px: Math.max(8, p[1] - q[1]) * u.s }; } stand(w.id, from, low); }
@@ -243,7 +243,7 @@ function check(t, w) {
 function finish() {
   const { kind, slips } = quiz, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; clean(); view = 'title'; const L = newLayer('end'); placeCast(); hosts.forEach(p => p.userData.look('happy')); A.fx('win'); const s = el('div', 'stars', ICON.star.repeat(3), L), row = el('div', 'row', '', L);
   [...s.children].slice(0, got).forEach((e, q) => after(0.5 + q * 0.4, () => { e.classList.add('on'); A.fx('star'); })); const [X, Z] = ZONES.river; bits.stars(X, 2.6, Z + 1, 60); after(0.9, () => bits.stars(X - 1.6, 2.6, Z + 1, 40)); after(1.6, () => bits.stars(X + 1.6, 2.6, Z + 1, 40));
-  after(1.4, () => { button('btn', 'map', two('Peta', 'Map'), row, () => { A.fx('tap'); map(); }); const b = button('btn go', 'again', two('Lagi', 'Again'), row, () => { A.fx('tap'); kind === 'pick' ? startPick() : startFind(); }); point(onEl(b), 2.5); });
+  after(1.4, () => { button('btn', 'map', two('Peta', 'Map'), row, () => { A.fx('tap'); map(); }).dataset.back = ''; const b = button('btn go', 'again', two('Lagi', 'Again'), row, () => { A.fx('tap'); kind === 'pick' ? startPick() : startFind(); }); point(onEl(b), 2.5); });
 }
 
 /* ---------- touch: tap a thing, or turn the big one round with a finger ---------- */

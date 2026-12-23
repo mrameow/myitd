@@ -1,5 +1,5 @@
 /* main.js — My IT Dictionary: tap a thing in the kampung, see and hear its word in Semai, Malay and English. */
-import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js'; import * as W from './who.js';
 import * as THREE from 'three';
 import { clamp, lerp, hullMaterial } from './art.js';
 import { ZONES, height } from './land.js';
@@ -16,6 +16,9 @@ const TEST = location.search === '?test'; /* testing never touches what a child 
 const load = (k, d) => { if (TEST) return d; try { return JSON.parse(localStorage.getItem('myitd-' + k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { if (TEST) return; try { localStorage.setItem('myitd-' + k, JSON.stringify(v)); } catch (e) { /* private window: play without saving */ } };
 let quizLang = ['s', 'm', 'e', 'x'].includes(load('lang', 's')) ? load('lang', 's') : 's';
+/* the quiz stars of each pupil (who.js) */
+W.setup({ sound: (k) => { A.start(); A.fx(k === 'yes' ? 'yes' : 'tap'); }, changed() { title(); } });
+const addStars = (n) => { const all = (W.load('myitd-stars', 0) | 0) + n; W.save('myitd-stars', all); W.prize('myitd', all, 0, 'stars'); };
 
 /* ---------- page ---------- */
 const $ = (q, r = document) => r.querySelector(q), ui = $('#ui');
@@ -146,8 +149,8 @@ const stars = (n, all) => Array.from({ length: all }, (_, i) => `<i class="${i <
 function title() {
   clean(); view = 'title'; const L = newLayer('title'); placeCast(); el('div', 'logo', '<h1><img src="logo.png" alt="My IT Dictionary: My Indigenous Trilingual Dictionary" draggable="false"></h1>', L);
   homeButton((tap) => { if (L.isConnected) cap(button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }), 'Semua', 'All games'); });
-  const menu = el('div', 'menu', '', L); button('btn', 'quiz', two('Kuiz', 'Quiz'), menu, () => { A.fx('tap'); quizMenu(title); }); const go = button('btn go', 'play', two('Main', 'Play'), menu, () => { A.fx('yes'); map(); }); button('btn', 'book', two('Kamus', 'Dictionary'), menu, () => { A.fx('tap'); list(0, title); });
-  const c = el('div', 'corner r', '', L); cap(button('btn round small', 'abc', '', c, letters), 'Huruf', 'Letters'); soundButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'), { big: 'Skrin penuh<br>Full screen', small: 'Skrin kecil<br>Small screen', names: 'cap' });
+  const menu = el('div', 'menu', '', L); button('btn', 'quiz', two('Kuiz', 'Quiz'), menu, () => { A.fx('tap'); W.need(() => quizMenu(title)); }); const go = button('btn go', 'play', two('Main', 'Play'), menu, () => { A.fx('yes'); W.need(map); }); button('btn', 'book', two('Kamus', 'Dictionary'), menu, () => { A.fx('tap'); list(0, title); });
+  W.chip(L); const c = el('div', 'corner r', '', L); cap(button('btn round small', 'abc', '', c, letters), 'Huruf', 'Letters'); soundButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'), { big: 'Skrin penuh<br>Full screen', small: 'Skrin kecil<br>Small screen', names: 'cap' });
   point(onEl(go), 2.5);
 }
 
@@ -241,7 +244,7 @@ function check(t, w) {
   room.lock = true; say(null); point(null); right(); A.hush(); A.fx('yes'); if (!t.chip) bits.stars(t.position.x, t.userData.y + t.userData.s * 0.5, t.position.z, 30); hop(t); after(0.55, () => { forward(t, true); layer.classList.add('open', 'asking'); const C = el('div', 'cards', '', layer); three(want, C, 0.7); nextGo(C); });
 }
 function finish() {
-  const { kind, slips } = quiz, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; clean(); view = 'title'; const L = newLayer('end'); placeCast(); hosts.forEach(p => p.userData.look('happy')); A.fx('win'); const s = el('div', 'stars', ICON.star.repeat(3), L), row = el('div', 'row', '', L);
+  const { kind, slips } = quiz, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; addStars(got); clean(); view = 'title'; const L = newLayer('end'); placeCast(); hosts.forEach(p => p.userData.look('happy')); A.fx('win'); const s = el('div', 'stars', ICON.star.repeat(3), L), row = el('div', 'row', '', L);
   [...s.children].slice(0, got).forEach((e, q) => after(0.5 + q * 0.4, () => { e.classList.add('on'); A.fx('star'); })); const [X, Z] = ZONES.river; bits.stars(X, 2.6, Z + 1, 60); after(0.9, () => bits.stars(X - 1.6, 2.6, Z + 1, 40)); after(1.6, () => bits.stars(X + 1.6, 2.6, Z + 1, 40));
   after(1.4, () => { button('btn', 'map', two('Peta', 'Map'), row, () => { A.fx('tap'); map(); }).dataset.back = ''; const b = button('btn go', 'again', two('Lagi', 'Again'), row, () => { A.fx('tap'); kind === 'pick' ? startPick() : startFind(); }); point(onEl(b), 2.5); });
 }
@@ -270,10 +273,10 @@ function step(dt) {
   overlay();
 }
 function frame(ms) {
-  requestAnimationFrame(frame); const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); draw();
+  requestAnimationFrame(frame); if (W.isOpen()) { last = ms; return; } const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); draw();
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else if (world.sun.castShadow) world.sun.castShadow = false; else world.lite(); } frames = 60; slow = 0; } }
 }
 document.fonts.load('700 40px Readable').catch(() => {}).then(() => { resize(); title(); step(0.016); draw(); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); draw(); }, snap: () => { moveCam(0, true); step(0.01); draw(); }, info: () => renderer.info.render, get room() { return room; }, get quiz() { return quiz; }, get show() { return show; }, get view() { return view; }, set lang(v) { quizLang = v; }, A, title, map, visit, tap, putBack, list, letters, quizMenu, startPick, startFind, finish, project, middle, spot, PLACES, WORDS, BY_ID, force: (i) => { do startFind(); while (room.i !== i); } };
-lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title') && !W.isOpen());

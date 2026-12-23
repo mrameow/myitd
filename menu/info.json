@@ -1,6 +1,6 @@
 {
   "name": "My IT Dictionary",
-  "subject": "English",
+  "subject": ["Engrok Semai", "Bahasa Melayu", "English"],
   "web": "myitd",
   "paint": "#6fa544",
   "order": 5
